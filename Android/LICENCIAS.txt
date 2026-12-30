@@ -1,0 +1,13 @@
+Rifapru · Componentes de la edición para Android
+yt-dlp 2026.12.12 y yt-dlp-ejs, paquete oficial zipimport
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/LICENSE
+https://github.com/yt-dlp/ejs
+
+Python, QuickJS y FFmpeg para Android (youtubedl-android 0.18.1).
+https://github.com/yausername/youtubedl-android
+https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/
+https://docs.python.org/3/license.html
+https://bellard.org/quickjs/
+https://ffmpeg.org/
+Se incluye GPL.txt con el texto de la licencia GPLv3.

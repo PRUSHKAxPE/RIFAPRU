@@ -1,0 +1,29 @@
+# Respaldos antiguos y archivos que pueden contener rutas locales
+src/respaldo-anterior/
+src/Save Videos.anterior
+*.lnk
+
+# Binarios pesados y compilados (los instaladores se suben en GitHub Releases)
+Instalador/
+Android/APK/
+Rifapru.exe
+Rifapru.exe.config
+Prueba.exe
+Prueba.exe.config
+src/app.ico
+motor/*.exe
+motor/*.dll
+
+# Claves privadas, firmas, cookies y temporales
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dpapi
+*cookies*.txt
+*.tmp
+*.log
+__pycache__/
+.vs/
+Thumbs.db
+desktop.ini

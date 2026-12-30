@@ -1,0 +1,324 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Rifapru"
+ Width="1180" Height="786" MinWidth="450" MinHeight="440"
+ WindowStartupLocation="CenterScreen" Background="#0E101C" Foreground="#F5F6FF"
+ FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" Language="es-ES">
+ <Window.Resources>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="11"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ScrollBar">
+     <Grid Background="Transparent" Margin="1,3,3,3">
+      <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+       <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+       <Track.Thumb><Thumb MinHeight="26"><Thumb.Template><ControlTemplate TargetType="Thumb">
+        <Border Background="#776FA4" CornerRadius="4" Opacity=".78"/>
+       </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+       <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+      </Track>
+     </Grid>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <SolidColorBrush x:Key="muted" Color="#B0B4CE"/>
+  <LinearGradientBrush x:Key="lilac" StartPoint="0,0" EndPoint="1,1">
+   <GradientStop Color="#C8B8FF" Offset="0"/><GradientStop Color="#A799FF" Offset="1"/>
+  </LinearGradientBrush>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="#A92B2C43"/>
+   <Setter Property="BorderBrush" Value="#35CACDFF"/>
+   <Setter Property="Foreground" Value="#E5E7FA"/>
+   <Setter Property="Padding" Value="16,10"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Base" CornerRadius="12" BorderThickness="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+       <Grid>
+        <Border x:Name="Hover" CornerRadius="11"/>
+        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Background" Value="#22FFFFFF"/><Setter TargetName="Base" Property="BorderBrush" Value="#A4A4ED"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Base" Property="BorderBrush" Value="#EEE6FF"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hover" Property="Background" Value="#30000000"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Base" Property="Opacity" Value=".66"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{StaticResource lilac}"/><Setter Property="Foreground" Value="#1D153B"/>
+   <Setter Property="Padding" Value="24,12"/><Setter Property="FontSize" Value="16"/>
+   <Style.Triggers><Trigger Property="IsEnabled" Value="False">
+    <Setter Property="Background" Value="#333449"/><Setter Property="Foreground" Value="#D1D1E3"/>
+   </Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="label" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="#DEE0F2"/><Setter Property="Margin" Value="0,0,0,8"/>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Foreground" Value="#F3F3FF"/>
+   <Setter Property="Height" Value="45"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <ToggleButton Focusable="False" Cursor="Hand" ClickMode="Press"
+        IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Box" CornerRadius="10" Background="#AD0F1120" BorderBrush="#393B55" BorderThickness="1">
+           <Path Data="M0,0 L5,5 10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" Stroke="#C5B9FF" StrokeThickness="1.6"/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#B09CF7"/></Trigger>
+           <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#292641"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <ContentPresenter Margin="13,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+       <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+        <Border Background="#22243B" Padding="5" CornerRadius="12" BorderThickness="1" BorderBrush="#59527C"
+         MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="295">
+         <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#B0B4CE"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ComboBoxItem">
+     <Border x:Name="Item" Padding="11,8" CornerRadius="7" Background="Transparent"><ContentPresenter/></Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#4F4378"/></Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#403C61"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#DBDCED"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="CheckBox">
+     <Border Background="Transparent" Padding="0,5,0,5">
+      <StackPanel Orientation="Horizontal">
+       <Border x:Name="Check" Width="19" Height="19" CornerRadius="6" BorderThickness="1" BorderBrush="#686D8D" Background="#121524" Margin="0,0,8,0">
+        <Path x:Name="Tick" Data="M0,5 L4,9 11,1" Stroke="#211A42" StrokeThickness="2" StrokeLineJoin="Round" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Hidden"/>
+       </Border>
+       <ContentPresenter VerticalAlignment="Center"/>
+      </StackPanel>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/><Setter TargetName="Check" Property="Background" Value="#BCA8FF"/><Setter TargetName="Check" Property="BorderBrush" Value="#BCA8FF"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Check" Property="BorderBrush" Value="White"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".6"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid x:Name="Root" ClipToBounds="True" Background="Transparent">
+  <Grid IsHitTestVisible="False" ClipToBounds="True">
+   <Grid.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint=".9,1">
+     <GradientStop Color="#18152D" Offset="0"/><GradientStop Color="#10111F" Offset=".5"/><GradientStop Color="#0A1420" Offset="1"/>
+    </LinearGradientBrush>
+   </Grid.Background>
+   <Border><Border.Background><RadialGradientBrush Center=".12,.05" GradientOrigin=".12,.05" RadiusX=".58" RadiusY=".68"><GradientStop Color="#574C328D"/><GradientStop Color="#004D3695" Offset="1"/></RadialGradientBrush></Border.Background></Border>
+   <Border><Border.Background><RadialGradientBrush Center="1,.6" GradientOrigin="1,.6" RadiusX=".43" RadiusY=".72"><GradientStop Color="#402B7095"/><GradientStop Color="#002B6895" Offset="1"/></RadialGradientBrush></Border.Background></Border>
+   <Border x:Name="Waves"/>
+   <Ellipse x:Name="Glow" HorizontalAlignment="Left" VerticalAlignment="Top" Width="780" Height="650" Opacity="0">
+    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#506E5CEC"/><GradientStop Color="#007665EE" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+   </Ellipse>
+  </Grid>
+  <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0" PanningMode="VerticalOnly">
+   <Grid x:Name="Board" Margin="48,26">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel x:Name="Header" Margin="0,0,0,28">
+     <Button DockPanel.Dock="Right" x:Name="Full" VerticalAlignment="Center" Padding="0" Height="42" Width="42" ToolTip="Pantalla completa (F11)" AutomationProperties.Name="Pantalla completa">
+      <Path x:Name="FullIcon" Data="M1,7 V1 H7 M13,1 H19 V7 M19,13 V19 H13 M7,19 H1 V13" Stroke="#E2E4FF" StrokeThickness="1.65" StrokeLineJoin="Round"/>
+     </Button>
+     <Button DockPanel.Dock="Right" x:Name="Motion" Margin="0,0,10,0" VerticalAlignment="Center" Padding="0" Height="42" Width="42" AutomationProperties.Name="Activar o desactivar el fondo interactivo">
+      <Path x:Name="Spark" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M9,3 Q10,11 17,12 Q10,13 9,21 Q8,13 1,12 Q8,11 9,3Z M17,0 L18,3 21,4 18,5 17,8 16,5 13,4 16,3Z"/>
+     </Button>
+     <Button DockPanel.Dock="Right" x:Name="Preferences" VerticalAlignment="Center" Margin="0,0,10,0" Height="42" ToolTip="Preferencias" AutomationProperties.Name="Preferencias">
+      <StackPanel Orientation="Horizontal">
+       <Path Stroke="#C5B9FF" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Data="M1,4 H5 M10,4 H19 M1,14 H11 M16,14 H19 M5,4 A2.5,2.5 0 1 0 10,4 A2.5,2.5 0 1 0 5,4 M11,14 A2.5,2.5 0 1 0 16,14 A2.5,2.5 0 1 0 11,14"/>
+       <TextBlock x:Name="PreferencesText" Margin="10,0,0,0">Preferencias</TextBlock>
+      </StackPanel>
+     </Button>
+     <Button DockPanel.Dock="Right" x:Name="Open" VerticalAlignment="Center" Margin="0,0,10,0" Height="42" ToolTip="Abrir carpeta de destino" AutomationProperties.Name="Abrir carpeta">
+      <StackPanel Orientation="Horizontal"><Path Stroke="#C5B9FF" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M1,14 L1,2 Q1,1 2,1 L7,1 9,3 16,3 Q17,3 17,4 L17,6 M1,14 L4,6 19,6 16,14 Z" VerticalAlignment="Center"/><TextBlock x:Name="OpenText" Margin="10,0,0,0">Abrir carpeta</TextBlock></StackPanel>
+     </Button>
+     <StackPanel Orientation="Horizontal">
+      <Image x:Name="BrandLogo" Height="50" Width="50" Margin="0,0,12,0" Stretch="Uniform"
+             RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Rifapru"/>
+      <TextBlock x:Name="BrandName" FontSize="26" FontWeight="Bold" VerticalAlignment="Center">Rifapru</TextBlock>
+     </StackPanel>
+    </DockPanel>
+    <StackPanel Grid.Row="1" x:Name="Intro" Margin="0,0,0,24">
+     <TextBlock x:Name="Heading" FontSize="32" FontWeight="SemiBold" Margin="0,0,0,14">Nueva descarga</TextBlock>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" x:Name="Analyze" Style="{StaticResource primary}" Margin="12,0,0,0" IsDefault="True" ToolTip="Analizar el enlace (Intro)">
+       <StackPanel Orientation="Horizontal"><TextBlock>Analizar</TextBlock><Path x:Name="Arrow" Stroke="#241D43" StrokeThickness="1.9" StrokeLineJoin="Round" Data="M1,8 H17 M10,1 L17,8 10,15" VerticalAlignment="Center" Margin="14,0,0,0"/></StackPanel>
+      </Button>
+      <Border CornerRadius="14" BorderThickness="1" Padding="18,7,7,7" Height="58" Background="#EE191B2E">
+       <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#4A4865"/>
+        <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#B6A2F8"/></Trigger></Style.Triggers>
+       </Style></Border.Style>
+       <DockPanel>
+        <Path Stroke="#C2B2FF" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,6 L11,3 A5,5 0 0 1 18,10 L15,13 M13,15 L10,18 A5,5 0 0 1 3,11 L6,8 M7,14 L14,7" VerticalAlignment="Center" Margin="0,0,13,0"/>
+        <Button x:Name="Paste" DockPanel.Dock="Right" Background="#32314D" Foreground="#DDD4FF" Padding="14,5" ToolTip="Pegar desde el portapapeles">
+         <StackPanel Orientation="Horizontal"><Path x:Name="ClipboardIcon" Data="M5,3 H2 V18 H15 V3 H12 M5,1 H12 V5 H5Z" Stroke="#D7CCFF" StrokeThickness="1.45" StrokeLineJoin="Round" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock>Pegar</TextBlock></StackPanel>
+        </Button>
+        <Button x:Name="Clear" DockPanel.Dock="Right" Content="×" Padding="9,0" FontSize="21" Background="Transparent" BorderBrush="Transparent" Margin="0,0,6,0" Visibility="Collapsed" ToolTip="Borrar enlace" AutomationProperties.Name="Borrar enlace"/>
+        <Grid Margin="0,0,6,0">
+         <TextBlock x:Name="Hint" FontSize="16" VerticalAlignment="Center" Foreground="#A7A7C3" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">Pega aquí el enlace del video</TextBlock>
+         <TextBox x:Name="Link" FontSize="16" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent" CaretBrush="White" Foreground="#FAF9FF" SelectionBrush="#836DD9" Padding="0" AutomationProperties.Name="Enlace del video"/>
+        </Grid>
+       </DockPanel>
+      </Border>
+     </DockPanel>
+    </StackPanel>
+    <Grid Grid.Row="2" x:Name="Panels">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border x:Name="Scene" CornerRadius="21" Margin="0,0,22,0" Background="#29243A">
+      <Grid>
+       <Border x:Name="Artwork" CornerRadius="21"/>
+       <Border x:Name="Preview" CornerRadius="21"/>
+       <Border CornerRadius="21">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+         <GradientStop Color="#30110D24" Offset="0"/><GradientStop Color="#00110D24" Offset=".23"/>
+         <GradientStop Color="#00090C1C" Offset=".49"/><GradientStop Color="#E80A0C1D" Offset=".96"/>
+        </LinearGradientBrush></Border.Background>
+       </Border>
+       <Border CornerRadius="21" BorderThickness="1" BorderBrush="#35E5DDFF"/>
+       <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="#AF110F25" BorderBrush="#4DDFDCFF" BorderThickness="1" CornerRadius="16" Margin="20" Padding="12,6">
+        <DockPanel>
+         <Path Data="M0,1 H16 V13 H0Z M6,4 L11,7 6,10Z" Stroke="#F4F2FF" StrokeThickness="1.2" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+         <TextBlock x:Name="Site" FontWeight="SemiBold" FontSize="12" Foreground="White" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+       </Border>
+       <StackPanel Margin="26,0,26,23" VerticalAlignment="Bottom">
+        <TextBlock x:Name="VideoTitle" FontSize="24" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,6" TextWrapping="Wrap" MaxHeight="65" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Byline" Foreground="#D4D5EC" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <Border x:Name="Settings" Grid.Column="1" CornerRadius="21" Padding="25,22" Background="#E31B1D31" BorderThickness="1" BorderBrush="#36B1B4F5">
+      <StackPanel VerticalAlignment="Center">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Button x:Name="VideoMode" Padding="5,9">
+         <StackPanel Orientation="Horizontal">
+          <Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M1,2 H13 V14 H1 Z M13,6 L19,3 V13 L13,10" VerticalAlignment="Center" Margin="0,0,9,0"/>
+          <TextBlock FontSize="15">Video</TextBlock>
+         </StackPanel>
+        </Button>
+        <Button Grid.Column="2" x:Name="AudioMode" Padding="5,9">
+         <StackPanel Orientation="Horizontal">
+          <Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,7 V11 M5,3 V15 M9,0 V18 M13,4 V14 M17,7 V11" VerticalAlignment="Center" Margin="0,0,9,0"/>
+          <TextBlock FontSize="15">Audio</TextBlock>
+         </StackPanel>
+        </Button>
+       </Grid>
+       <DockPanel x:Name="Playlist" Visibility="Collapsed" Margin="0,10,0,0">
+        <CheckBox x:Name="Album" DockPanel.Dock="Right" Content="Como álbum" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="Usar audio y guardar en una carpeta con título, número y carátula."/>
+        <Button x:Name="Tracks" Padding="8,6" Content="Seleccionar pistas"/>
+       </DockPanel>
+       <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
+        <StackPanel>
+         <TextBlock x:Name="SourceLabel" Style="{StaticResource label}">Calidad</TextBlock>
+         <ComboBox x:Name="Quality" AutomationProperties.Name="Calidad de video"/>
+         <ComboBox x:Name="SourceAudio" AutomationProperties.Name="Audio de origen" Visibility="Collapsed"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+         <TextBlock Style="{StaticResource label}">Formato</TextBlock>
+         <ComboBox x:Name="Format" AutomationProperties.Name="Formato de video"/>
+         <ComboBox x:Name="AudioType" AutomationProperties.Name="Formato de audio" Visibility="Collapsed"/>
+        </StackPanel>
+       </Grid>
+       <StackPanel x:Name="SoundSettings" Visibility="Collapsed" Margin="0,9,0,0">
+        <TextBlock x:Name="Suggested" Foreground="#81E4CB" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap">✦  Sugerido · Audio original sin recodificar</TextBlock>
+        <DockPanel x:Name="Conversion" Visibility="Collapsed">
+         <TextBlock VerticalAlignment="Center" Foreground="#CFD1ED" Margin="0,0,14,0">Bitrate de salida</TextBlock>
+         <ComboBox x:Name="Rate" Height="36" AutomationProperties.Name="Bitrate de salida" ToolTip="Aumentar el bitrate no mejora el original."/>
+        </DockPanel>
+        <WrapPanel Margin="0,6,0,0">
+         <CheckBox x:Name="Tags" Content="Título y artista" Margin="0,0,18,0"/>
+         <CheckBox x:Name="Art" Content="Carátula" ToolTip="Incrustar la miniatura de la pista en el audio."/>
+        </WrapPanel>
+       </StackPanel>
+       <Grid Margin="0,11,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
+        <Button x:Name="SubSettings" Padding="6,7" ToolTip="Idiomas y formato de subtítulos">
+         <TextBlock x:Name="SubSummary" FontSize="13">Subtítulos</TextBlock>
+        </Button>
+        <Button x:Name="Cut" Grid.Column="2" Padding="6,7" FontSize="13" Content="Recortar" ToolTip="Elegir inicio y fin del fragmento"/>
+       </Grid>
+       <WrapPanel Margin="0,7,0,8">
+        <CheckBox x:Name="Metadata" Content="Datos JSON" Margin="0,0,19,0" ToolTip="Guardar los datos en un archivo aparte."/>
+        <CheckBox x:Name="Cover" Content="Miniatura" ToolTip="Guardar la imagen aparte."/>
+       </WrapPanel>
+       <StackPanel>
+        <TextBlock Style="{StaticResource label}">Guardar en</TextBlock>
+        <Border CornerRadius="10" Background="#AD0F1120" BorderThickness="1" BorderBrush="#393B55" Padding="12,5,5,5" Height="46">
+         <DockPanel>
+          <Button DockPanel.Dock="Right" x:Name="Browse" Content="Cambiar" Background="#2E3048" Foreground="#D4CBFC" Margin="10,0,0,0" Padding="10,4" FontSize="13"/>
+          <Path Stroke="#B6B6D1" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M1,14 L1,2 Q1,1 2,1 L7,1 9,3 16,3 Q17,3 17,4 L17,14 Z" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <TextBlock x:Name="Folder" VerticalAlignment="Center" Foreground="#CBD0E7" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+        </Border>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <StackPanel Grid.Row="3" Margin="0,20,0,0">
+     <Grid>
+      <Border VerticalAlignment="Center" Height="1" Background="#284D547B"/>
+      <ProgressBar x:Name="Progress" Height="5" Maximum="100" BorderThickness="0" Background="#36384D" Foreground="#AA9CFF">
+       <ProgressBar.Style><Style TargetType="ProgressBar"><Style.Triggers>
+        <MultiTrigger><MultiTrigger.Conditions><Condition Property="Value" Value="0"/><Condition Property="IsIndeterminate" Value="False"/></MultiTrigger.Conditions><Setter Property="Opacity" Value="0"/></MultiTrigger>
+       </Style.Triggers></Style></ProgressBar.Style>
+      </ProgressBar>
+     </Grid>
+     <Grid Margin="0,16,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Grid.Column="1" x:Name="Actions" Margin="18,0,0,0">
+       <Button x:Name="UseX" Style="{StaticResource primary}" Visibility="Collapsed" Content="Abrir en X"/>
+       <Button x:Name="Download" Style="{StaticResource primary}" IsEnabled="False" Height="52">
+        <StackPanel Orientation="Horizontal"><Path Data="M10,0 V12 M4,6 L10,12 16,6 M1,12 V17 H19 V12" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeLineJoin="Round" Margin="0,0,11,0" VerticalAlignment="Center"/><TextBlock x:Name="DownloadText">Descargar video</TextBlock></StackPanel>
+       </Button>
+       <Button x:Name="Cancel" Visibility="Collapsed" Content="Cancelar" Height="52" Padding="28,10" Foreground="#FFBBC8" Background="#492335"/>
+      </Grid>
+      <DockPanel x:Name="Notice" VerticalAlignment="Center">
+       <Border Width="19" Height="19" BorderThickness="1.3" CornerRadius="10" BorderBrush="{Binding Foreground,ElementName=Status}" VerticalAlignment="Center" Margin="0,0,10,0">
+        <TextBlock x:Name="StatusIcon" FontWeight="Bold" FontSize="12" Foreground="{Binding Foreground,ElementName=Status}" HorizontalAlignment="Center" VerticalAlignment="Center">i</TextBlock>
+       </Border>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Status" Foreground="{StaticResource muted}" TextWrapping="Wrap"/>
+        <Button x:Name="Details" Visibility="Collapsed" Padding="0,2" Background="Transparent" BorderBrush="Transparent" Foreground="#C6B5FF" Content="Ver detalles" HorizontalAlignment="Left"/>
+       </StackPanel>
+      </DockPanel>
+     </Grid>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+ </Grid>
+</Window>
