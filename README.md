@@ -6,7 +6,7 @@
 
 **Descargador rápido de video y audio para Windows y Android**
 
-Descarga videos, música, listas completas de YouTube y contenido de X/Twitter (incluidos videos con restricción de edad mediante sesión integrada) con una interfaz limpia y sin anuncios.
+Descarga videos, música, listas de reproducción y subtítulos desde cientos de plataformas web en la máxima calidad disponible, con sesión integrada, interfaz limpia y sin anuncios.
 
 ![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-8A74F9?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white)
