@@ -35,7 +35,11 @@ Descarga videos, música, listas de reproducción y subtítulos desde cientos de
 <br /><br />
 
 ### Android
-<img src="Android/Rifapru-Android.png" alt="Rifapru en Android" width="280" />
+
+| Inicio | Preferencias | Listas de reproducción | Selección de pistas |
+| :---: | :---: | :---: | :---: |
+| <img src="Android/capturas/inicio.jpg" alt="Inicio de Rifapru en Android" width="195" /> | <img src="Android/capturas/preferencias.jpg" alt="Preferencias y actualizaciones en Android" width="195" /> | <img src="Android/capturas/lista.jpg" alt="Lista de reproducción en Android" width="195" /> | <img src="Android/capturas/pistas.jpg" alt="Selección de pistas en Android" width="195" /> |
+| <sub>Pantalla principal al abrir</sub> | <sub>Versión 1.3.0, actualizaciones y opciones</sub> | <sub>Vista general y «Guardar como álbum»</sub> | <sub>Marca o desmarca qué descargar</sub> |
 
 </div>
 
