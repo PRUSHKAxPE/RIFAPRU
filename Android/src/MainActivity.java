@@ -40,7 +40,12 @@ public class MainActivity extends Design {
         prefs=getSharedPreferences("rifapru",0);
         app.screen=this;
         build();
-        if(b==null)shared(getIntent());
+        if(b==null){
+            shared(getIntent());
+            new Handler(Looper.getMainLooper()).postDelayed(()->{
+                if(!isFinishing()&&!isDestroyed())Updater.checkAsync(this,false);
+            },2000);
+        }
     }
     public void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);shared(i);}
     void shared(Intent i){

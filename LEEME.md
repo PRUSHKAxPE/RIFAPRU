@@ -1,6 +1,6 @@
-﻿# Rifapru 1.2.0 para Windows
+﻿# Rifapru 1.3.0 para Windows
 
-Para instalar o actualizar en otro PC, comparte solo **Instalador\Rifapru-Setup-1.2.0-x64.exe**. Cierra Rifapru y ejecuta el instalador en la misma cuenta de Windows. Se conserva la carpeta seleccionada y el ajuste del fondo. Requiere Windows 10 versión 2004 o posterior o Windows 11 de 64 bits con .NET Framework 4.8.
+Para instalar o actualizar en otro PC, comparte solo **Instalador\Rifapru-Setup-1.3.0-x64.exe**. Cierra Rifapru y ejecuta el instalador en la misma cuenta de Windows. Se conserva la carpeta seleccionada y el ajuste del fondo. Requiere Windows 10 versión 2004 o posterior o Windows 11 de 64 bits con .NET Framework 4.8.
 
 Para usar la copia del proyecto, abre **Rifapru.exe** con doble clic. Conserva **Rifapru.exe.config** y la carpeta **motor** junto al programa. Puedes crear un acceso directo al ejecutable.
 

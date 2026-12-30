@@ -261,8 +261,11 @@ def video(source, opt, subtitles):
     ff(*args, out)
     return out
 
-def download(ydl, url, opt, direct_meta=None):
-    info = single(ydl.extract_info(url, download=True))
+def download(ydl, url, opt, direct_meta=None, cached_info=None):
+    if cached_info is not None:
+        info = single(ydl.process_ie_result(cached_info, download=True))
+    else:
+        info = single(ydl.extract_info(url, download=True))
     media = (info.get('requested_downloads') or [info])[0]
     source = Path(media['filepath']).resolve()
     if source.parent != Path.cwd() or not source.is_file():
@@ -354,8 +357,28 @@ def main(job):
     params['match_filter'] = reject_live
     with Downloader(params) as ydl:
         if opt:
+            info_json_path = job.get('info_json')
+            if info_json_path and not opt['langs'] and not direct_url and Path(info_json_path).is_file():
+                try:
+                    cached = json.loads(Path(info_json_path).read_text(encoding='utf-8'))
+                    return download(ydl, target_url, opt, job.get('direct_meta'), cached_info=cached)
+                except Exception:
+                    for p in Path('.').glob('source.*'):
+                        try:
+                            p.unlink()
+                        except OSError:
+                            pass
             return download(ydl, target_url, opt, job.get('direct_meta'))
-        return preview(ydl.extract_info(target_url, download=False), playlist)
+        raw_info = ydl.extract_info(target_url, download=False)
+        data = preview(raw_info, playlist)
+        if not playlist and raw_info and raw_info.get('_type') != 'playlist':
+            try:
+                info_file = cache_dir / 'last_info.json'
+                info_file.write_text(json.dumps(ydl.sanitize_info(raw_info), ensure_ascii=False), encoding='utf-8')
+                data['_info_json'] = str(info_file)
+            except Exception:
+                pass
+        return data
 
 
 if __name__ == '__main__':

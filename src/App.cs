@@ -18,8 +18,8 @@ using Json=System.Collections.Generic.Dictionary<string,object>;
 
 [assembly: AssemblyTitle("Rifapru")]
 [assembly: AssemblyProduct("Rifapru")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 [assembly: AssemblyDescription("Descargador de audio y video para Windows")]
 
 partial class App {
@@ -87,7 +87,7 @@ partial class App {
         InitOptions();
         InitDesign();
         Reset();
-        Window.Loaded+=(s,e)=>link.Focus();
+        Window.Loaded+=(s,e)=>{ link.Focus(); CheckUpdatesInBackground(); };
         link.TextChanged+=(s,e)=>Reset();
         paste.Click+=(s,e)=>{
             try {
@@ -142,6 +142,14 @@ partial class App {
         };
     }
     bool closeAfterCancel;
+    async void CheckUpdatesInBackground() {
+        try {
+            await Task.Delay(2000);
+            var rel = await Actualizador.CheckAsync(false);
+            if (rel != null && Window.IsLoaded)
+                Actualizador.ShowUpdateDialog(Window, rel, () => Window.Close());
+        } catch {}
+    }
     void Cancel() {
         var c=active;
         if(c==null) return;

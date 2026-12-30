@@ -1,6 +1,6 @@
-# Rifapru 1.2 para Android
+# Rifapru 1.3 para Android
 
-Abre **APK/Rifapru-1.2.0.apk** en un teléfono Android 10 o posterior. Si ya tienes la 1.0.0 o 1.1.0 firmada desde este proyecto, elige **Actualizar**. En una instalación nueva, pulsa **Instalar**. Si Android pide autorización para abrir instaladores desde Archivos, revisa el origen del APK y retira el permiso al terminar. Las arquitecturas incluidas son arm64-v8a, armeabi-v7a y x86_64.
+Abre **APK/Rifapru-1.3.0.apk** en un teléfono Android 10 o posterior. Si ya tienes una versión anterior (1.0.0–1.2.0) firmada desde este proyecto, elige **Actualizar**. En una instalación nueva, pulsa **Instalar**. Si Android pide autorización para abrir instaladores desde Archivos, revisa el origen del APK y retira el permiso al terminar. Las arquitecturas incluidas son arm64-v8a, armeabi-v7a y x86_64.
 
 ## Tu primera descarga
 

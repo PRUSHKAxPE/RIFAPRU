@@ -45,7 +45,7 @@ try {
     $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
     $options = @('/nologo','/optimize+','/codepage:65001','/win32icon:app.ico','/resource:app.ico,Rifapru.ico','/resource:Ventana.xaml','/r:System.Xaml.dll,System.Web.Extensions.dll,System.Windows.Forms.dll,System.Net.Http.dll',"/r:$framework\WPF\WindowsBase.dll,$framework\WPF\PresentationCore.dll,$framework\WPF\PresentationFramework.dll",'Motor.cs','App.cs')
     $options += @('/platform:x64','/r:..\motor\Microsoft.Web.WebView2.Core.dll,..\motor\Microsoft.Web.WebView2.Wpf.dll','VisorX.cs')
-    $options += @('Interfaz.cs','Paisaje.cs','Multimedia.cs','Opciones.cs','Panel.cs')
+    $options += @('Interfaz.cs','Paisaje.cs','Multimedia.cs','Opciones.cs','Panel.cs','Actualizador.cs')
     if ($Prueba) {
         Copy-Item -LiteralPath 'Aplicacion.config' -Destination '..\Prueba.exe.config' -Force
         & "$framework\csc.exe" /target:exe /main:Prueba /out:..\Prueba.exe @options ..\pruebas\Prueba.cs

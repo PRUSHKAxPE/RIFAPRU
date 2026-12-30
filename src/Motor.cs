@@ -519,6 +519,7 @@ partial class Motor {
 
         var info = JsonReader().Deserialize<Json>(line);
         if (usedImpersonate) info["_svImpersonate"] = true;
+        if (!list && !info.ContainsKey("entries")) info["_svRawJson"] = line;
         if (Value(info,"is_live")=="True") throw new ArgumentException("Es una emisión en directo. Usa el enlace de una grabación.");
         if (info.ContainsKey("entries") && Tracks(info).Count==0)
             throw new ArgumentException("Esta lista está vacía o no contiene pistas accesibles.");
@@ -607,9 +608,55 @@ partial class Motor {
             if (!o.Audio && o.Formato == 1) a.AddRange(new[]{"-S","res,ext:mp4:m4a,vcodec:h264,acodec:aac","--merge-output-format","mp4","--remux-video","mp4"});
             if (!o.Audio && o.Formato == 2) a.AddRange(new[]{"--merge-output-format","mkv","--remux-video","mkv"});
             if (o.Imagen || (o.Audio && o.Arte)) a.Add("--write-thumbnail");
-            a.AddRange(new[]{"--", targetUrl});
+
+            string rawJson = (preview != null && string.IsNullOrEmpty(directUrl) && manual.Length == 0 && auto.Length == 0)
+                ? Value(preview, "_svRawJson") : "";
+            string dlOutput = null;
+
+            if (!string.IsNullOrEmpty(rawJson)) {
+                string infoPath = Path.Combine(dir, "info.json");
+                File.WriteAllText(infoPath, rawJson, new UTF8Encoding(false));
+                var cachedArgs = new List<string>(a);
+                cachedArgs.AddRange(new string[] { "--load-info-json", infoPath });
+                try {
+                    dlOutput = await Run(cachedArgs, token, progress).ConfigureAwait(false);
+                } catch (InvalidOperationException) {
+                    token.ThrowIfCancellationRequested();
+                    foreach (string partial in Directory.GetFiles(dir, "source.*")) {
+                        try { File.Delete(partial); } catch {}
+                    }
+                }
+            }
+
+            if (dlOutput == null) {
+                var liveArgs = new List<string>(a);
+                liveArgs.AddRange(new string[] { "--", targetUrl });
+                bool usedImp = liveArgs.Contains("--impersonate");
+                for (int attempt = 0; attempt < 3; attempt++) {
+                    InvalidOperationException dlErr = null;
+                    try {
+                        dlOutput = await Run(liveArgs, token, progress).ConfigureAwait(false);
+                        break;
+                    } catch (InvalidOperationException ex) {
+                        token.ThrowIfCancellationRequested();
+                        dlErr = ex;
+                    }
+                    string low = dlErr.Message.ToLowerInvariant();
+                    bool retryable = IsBlockOr403Error(dlErr.Message) || low.Contains("unable to download webpage");
+                    if (!retryable || attempt == 2) throw dlErr;
+                    foreach (string partial in Directory.GetFiles(dir, "source.*")) {
+                        try { File.Delete(partial); } catch {}
+                    }
+                    if (!usedImp) {
+                        liveArgs.InsertRange(0, new string[] { "--impersonate", "chrome" });
+                        usedImp = true;
+                    }
+                    await Task.Delay(1500, token).ConfigureAwait(false);
+                }
+            }
+
             var json = JsonReader();
-            var data = json.Deserialize<Json>(await Run(a, token, progress).ConfigureAwait(false));
+            var data = json.Deserialize<Json>(dlOutput);
             string source = Value(data,"filepath");
             if (!File.Exists(source) || !string.Equals(Path.GetDirectoryName(Path.GetFullPath(source)),dir,StringComparison.OrdinalIgnoreCase))
                 throw new IOException("No se encontró el archivo descargado.");

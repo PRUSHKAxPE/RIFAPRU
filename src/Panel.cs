@@ -253,10 +253,44 @@ partial class App {
     void PreferencesDialog(){
         var p=defaults;
         var body=new StackPanel();
-        var ver=Label("Rifapru versión "+System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
+        var verRow=new DockPanel{Margin=new Thickness(0,4,0,2)};
+        var checkUpdate=new Button{Content="Buscar actualizaciones",Padding=new Thickness(11,5,11,5),FontSize=12};
+        DockPanel.SetDock(checkUpdate,Dock.Right);
+        verRow.Children.Add(checkUpdate);
+        var ver=Label("Rifapru versión "+Actualizador.CurrentVersion());
         ver.Foreground=PaintColor("#C8B8FF");
         ver.FontWeight=FontWeights.SemiBold;
-        body.Children.Add(ver);
+        ver.Margin=new Thickness(0,0,8,0);
+        ver.VerticalAlignment=VerticalAlignment.Center;
+        verRow.Children.Add(ver);
+        var updateMsg=Label("");
+        updateMsg.FontSize=12;
+        updateMsg.Margin=new Thickness(0,2,0,4);
+        updateMsg.Visibility=Visibility.Collapsed;
+        checkUpdate.Click+=async (s,e)=>{
+            checkUpdate.IsEnabled=false;
+            updateMsg.Foreground=PaintColor("#C7C9E1");
+            updateMsg.Text="Buscando actualizaciones en GitHub…";
+            updateMsg.Visibility=Visibility.Visible;
+            try {
+                var rel=await Actualizador.CheckAsync(true);
+                if(rel!=null){
+                    updateMsg.Text="Nueva versión disponible: "+rel.Version;
+                    updateMsg.Foreground=PaintColor("#81E4CB");
+                    Actualizador.ShowUpdateDialog(Window,rel,()=>Window.Close());
+                }else{
+                    updateMsg.Text="Ya tienes la última versión ("+Actualizador.CurrentVersion()+").";
+                    updateMsg.Foreground=PaintColor("#81E4CB");
+                }
+            }catch{
+                updateMsg.Text="No se pudo comprobar actualizaciones. Revisa tu conexión.";
+                updateMsg.Foreground=PaintColor("#FFBABB");
+            }finally{
+                checkUpdate.IsEnabled=true;
+            }
+        };
+        body.Children.Add(verRow);
+        body.Children.Add(updateMsg);
         body.Children.Add(Label("Valores para nuevos enlaces. Puedes modificarlos en cada vista previa."));
         var mode=Pick(new[]{"Video","Audio"},p.Audio?1:0);
         var type=Pick(Preferencias.Tipos,p.Tipo);

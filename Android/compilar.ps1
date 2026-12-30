@@ -87,7 +87,7 @@ try {
         & keytool -genkeypair -keystore $ks -storetype PKCS12 -storepass:env RIFAPRU_SIGN -alias rifapru -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Rifapru, O=Rifapru" -noprompt
         RequireSuccess 'keytool'
     }
-    $output=if($SoloEmulador){"$cache\emulador.apk"}else{"$PSScriptRoot\APK\Rifapru-1.2.0.apk"}
+    $output=if($SoloEmulador){"$cache\emulador.apk"}else{"$PSScriptRoot\APK\Rifapru-1.3.0.apk"}
     & "$bt\apksigner.bat" sign --ks $ks --ks-key-alias rifapru --ks-pass env:RIFAPRU_SIGN --v4-signing-enabled false --out $output "$build\aligned.apk"
     RequireSuccess 'apksigner'
     & "$bt\apksigner.bat" verify --verbose --print-certs $output

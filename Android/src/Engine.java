@@ -149,7 +149,7 @@ final class Engine {
         new File(home,"ready-"+abi).createNewFile();
     }
     interface Report {void update(String text,int progress);}
-    String run(String url,boolean alternate,JSONObject options,String cookiePath,String directUrl,JSONObject directMeta,File dir,Report report)throws Exception{
+    String run(String url,boolean alternate,JSONObject options,String cookiePath,String directUrl,JSONObject directMeta,String infoJson,File dir,Report report)throws Exception{
         check();
         if(!valid(url))throw new IOException("Enlace no válido.");
         File bridge=new File(home,"media.py");
@@ -161,6 +161,7 @@ final class Engine {
             job.put("referer","https://x.com/");
         }
         if(directMeta!=null)job.put("direct_meta",directMeta);
+        if(infoJson!=null&&!infoJson.isEmpty())job.put("info_json",infoJson);
         ProcessBuilder pb=new ProcessBuilder(bin+"/libpython.so",bridge.toString(),home+"/yt-dlp",bin.toString())
                 .directory(dir).redirectErrorStream(true);
         Map<String,String> env=pb.environment();
@@ -350,7 +351,7 @@ final class Engine {
     }
     static class Video {
         final JSONObject info;
-        final String source,url,directUrl,cookies;
+        final String source,url,directUrl,cookies,infoJson;
         final boolean alternate;
         final List<Choice> choices=new ArrayList<>();
         final List<Audio> sounds=new ArrayList<>();
@@ -359,10 +360,13 @@ final class Engine {
         String name(){return info.optString("title","Sin título");}
         boolean list(){return !tracks.isEmpty();}
         Video(JSONObject data,String original,String actual,boolean alt){
-            this(data,original,actual,alt,null,null);
+            this(data,original,actual,alt,null,null,null);
         }
         Video(JSONObject data,String original,String actual,boolean alt,String directUrl,String cookies){
-            source=original;url=actual;info=data;alternate=alt;this.directUrl=directUrl;this.cookies=cookies;
+            this(data,original,actual,alt,directUrl,cookies,null);
+        }
+        Video(JSONObject data,String original,String actual,boolean alt,String directUrl,String cookies,String infoJson){
+            source=original;url=actual;info=data;alternate=alt;this.directUrl=directUrl;this.cookies=cookies;this.infoJson=infoJson;
             JSONArray entries=data.optJSONArray("entries");
             if(entries!=null)for(int i=0;i<entries.length();i++)tracks.add(new Track(entries.optJSONObject(i)));
             JSONObject langs=data.optJSONObject("languages");
@@ -412,14 +416,14 @@ final class Engine {
         report.update("Consultando formatos y subtítulos…",-1);
         String json=null;
         try{
-            json=run(url,false,null,cookiePath,null,null,app.getCacheDir(),report);
+            json=run(url,false,null,cookiePath,null,null,null,app.getCacheDir(),report);
         }catch(IOException e){
             check();
             String err=e.getMessage()==null?"":e.getMessage();
             if(post==null||err.contains("429")||err.contains("DRM"))throw e;
             if(cookieOverride!=null&&direct!=null){
                 report.update("Probando el video detectado en X…",-1);
-                json=run(direct,false,null,cookiePath,null,null,app.getCacheDir(),report);
+                json=run(direct,false,null,cookiePath,null,null,null,app.getCacheDir(),report);
                 url=direct;usedDirect=direct;
             }else{
                 report.update("Probando fuente pública alternativa de X…",-1);
@@ -428,18 +432,20 @@ final class Engine {
                 if(apiData!=null){
                     String apiDirect=value(apiData,"_directUrl");
                     apiData.remove("_directUrl");
-                    return new Video(apiData,source,source,false,apiDirect,cookiePath);
+                    return new Video(apiData,source,source,false,apiDirect,cookiePath,null);
                 }
                 throw e;
             }
         }
         JSONObject data=new JSONObject(json);
         if(data.optBoolean("is_live"))throw new IOException("El enlace es una emisión en directo.");
+        String savedInfoJson=data.optString("_info_json",null);
+        data.remove("_info_json");
         if(usedDirect!=null){
             data.put("title","Video de X · "+source.split("/status/")[1].split("/")[0]);
             if(poster!=null)data.put("thumbnail",poster);
         }
-        return new Video(data,source,url,alt,null,cookiePath);
+        return new Video(data,source,url,alt,null,cookiePath,savedInfoJson);
     }
     String download(Video v,Options o,Report report)throws Exception{
         if(!v.list())return one(v,v.url,0,o,report);
@@ -468,10 +474,25 @@ final class Engine {
     }
     String one(Video v,String link,int number,Options o,Report report)throws Exception{
         File dir=new File(app.getCacheDir(),"descarga");
-        rm(dir);ensure(dir);
         try{
             JSONObject meta=(v.directUrl!=null)?v.info:null;
-            JSONObject result=new JSONObject(run(link,v.alternate,o.job(v,number),v.cookies,v.directUrl,meta,dir,report));
+            String useInfo=(!v.list()&&v.directUrl==null)?v.infoJson:null;
+            String rawOut=null;
+            for(int attempt=0;attempt<3;attempt++){
+                rm(dir);ensure(dir);
+                try{
+                    rawOut=run(link,v.alternate,o.job(v,number),v.cookies,v.directUrl,meta,attempt==0?useInfo:null,dir,report);
+                    break;
+                }catch(IOException ex){
+                    check();
+                    String low=(ex.getMessage()==null?"":ex.getMessage()).toLowerCase(Locale.ROOT);
+                    boolean retryable=low.contains("403")||low.contains("forbidden")||low.contains("unable to download webpage")||low.contains("challenge");
+                    if(!retryable||attempt==2)throw ex;
+                    report.update("Reintentando descarga ("+(attempt+2)+"/3)…",-1);
+                    try{Thread.sleep(1500);}catch(InterruptedException ie){check();}
+                }
+            }
+            JSONObject result=new JSONObject(rawOut);
             File main=new File(result.getString("filepath"));
             if(!dir.getCanonicalFile().equals(main.getCanonicalFile().getParentFile())||!main.isFile()||main.length()==0)
                 throw new IOException("No se encontró el archivo final.");

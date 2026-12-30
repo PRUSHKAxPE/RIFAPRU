@@ -84,15 +84,35 @@ sealed class VisorX : Window {
         long s = (long)(utc - UnixEpoch).TotalSeconds;
         return s > 0 ? s : 0;
     }
+    static bool IsStoreOrAppRedirect(string address) {
+        Uri u;
+        if (!Uri.TryCreate(address, UriKind.Absolute, out u)) return false;
+        string host = u.Host.ToLowerInvariant();
+        if (host == "play.google.com" || host.EndsWith(".play.google.com")
+            || host == "market.android.com" || host == "apps.apple.com"
+            || host == "itunes.apple.com" || host == "onelink.me" || host.EndsWith(".onelink.me"))
+            return true;
+        string lp = u.AbsolutePath.ToLowerInvariant();
+        if ((host == "tiktok.com" || host.EndsWith(".tiktok.com")) && (lp == "/download" || lp.StartsWith("/download/")))
+            return true;
+        return false;
+    }
     static string[] CookieUrls(string url, bool xSite) {
         if (xSite) return new string[] { "https://x.com", "https://twitter.com" };
         string dom = Motor.DomainKey(url);
+        if (dom == "tiktok.com")
+            return new string[] { "https://www.tiktok.com", "https://tiktok.com" };
+        if (dom == "instagram.com")
+            return new string[] { "https://www.instagram.com", "https://instagram.com" };
+        if (dom == "reddit.com")
+            return new string[] { "https://www.reddit.com", "https://reddit.com" };
         if (dom == "youtube.com")
             return new string[] { "https://www.youtube.com", "https://youtube.com", "https://accounts.google.com" };
         return new string[] { url, "https://" + dom };
     }
     static async Task<string> ExportCookiesAsync(CoreWebView2 core, string url, bool xSite, int timeoutMs) {
         var seen = new Dictionary<string, CoreWebView2Cookie>(StringComparer.Ordinal);
+        string domKey = Motor.DomainKey(url);
         foreach (string probe in CookieUrls(url, xSite)) {
             try {
                 var list = await WithTimeout(core.CookieManager.GetCookiesAsync(probe), timeoutMs);
@@ -106,6 +126,15 @@ sealed class VisorX : Window {
         if (seen.Count == 0) return null;
         if (xSite) {
             bool hasAuth = seen.Values.Any(c => c.Name == "auth_token" || c.Name == "twid");
+            if (!hasAuth) return null;
+        } else if (domKey == "tiktok.com") {
+            bool hasAuth = seen.Values.Any(c => c.Name == "sessionid" || c.Name == "sessionid_ss" || c.Name == "sid_tt");
+            if (!hasAuth) return null;
+        } else if (domKey == "instagram.com") {
+            bool hasAuth = seen.Values.Any(c => c.Name == "sessionid" || c.Name == "ds_user_id");
+            if (!hasAuth) return null;
+        } else if (domKey == "reddit.com") {
+            bool hasAuth = seen.Values.Any(c => c.Name == "reddit_session" || c.Name == "token_v2");
             if (!hasAuth) return null;
         }
         var sb = new StringBuilder();
@@ -253,6 +282,9 @@ sealed class VisorX : Window {
                 if (!IsHttpUrl(e.Uri)) {
                     e.Cancel = true;
                     message.Text = "Solo se permiten direcciones https:// o http://.";
+                } else if (IsStoreOrAppRedirect(e.Uri)) {
+                    e.Cancel = true;
+                    message.Text = "Desvío a tienda bloqueado. Inicia sesión aquí en modo web.";
                 } else {
                     message.Text = "Cargando " + new Uri(e.Uri).Host + "…";
                 }

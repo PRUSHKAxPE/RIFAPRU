@@ -85,9 +85,13 @@ final class ConfigPanel {
         }
         boolean list=v!=null&&v.list();
         if(defaults){
-            String ver="1.2.0";
+            String ver="1.3.0";
             try{ver=a.getPackageManager().getPackageInfo(a.getPackageName(),0).versionName;}catch(Exception ignored){}
             a.add(body,a.text("Rifapru versión "+ver,14,LILAC,true),0);
+            TextView check=a.button("Buscar actualizaciones",false);
+            check.setTextSize(13);check.setMinHeight(a.dp(40));
+            check.setOnClickListener(w->Updater.checkAsync(a,true));
+            a.add(body,check,7);
             hint("Valores para nuevos enlaces. Puedes cambiarlos en cada vista previa.");
         }
         if(list){

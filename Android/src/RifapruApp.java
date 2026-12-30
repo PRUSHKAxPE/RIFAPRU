@@ -80,6 +80,7 @@ public class RifapruApp extends Application {
                         else if(lower.contains("directo")||lower.contains("solo contiene")||lower.contains("lista está")||lower.contains("tiene pista"))status=msg;
                         else if(lower.contains("requested format"))status="La calidad elegida no está disponible. Prueba con la máxima disponible.";
                         else if(lower.contains("subtitle"))status="No se pudo obtener el subtítulo. Prueba otro idioma.";
+                        else if(lower.contains("403")||lower.contains("429")||lower.contains("forbidden"))status="El sitio rechazó temporalmente la solicitud (403/429). Intenta descargar de nuevo en unos segundos.";
                         else status=download?"No se pudo descargar. Prueba otra calidad o el formato automático.":"No se pudo analizar el enlace. Revisa el acceso al video y la conexión.";
                     }
                     finish();
